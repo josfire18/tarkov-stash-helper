@@ -2,10 +2,10 @@
 # repo's own tests pass. Major bumps of libraries are left open for review;
 # GitHub Actions version bumps (any size) merge automatically.
 #
-# Two jobs on purpose, so a freshly published package never runs next to a token
+# Three jobs on purpose, so a freshly published package never runs next to a token
 # that can push:
-#   test       read-only token, and checkout leaves no credentials in .git/config.
-#              This is the only place the bumped dependencies are installed and run.
+#   test       read-only Linux job for the OSV comparison; no package code runs here.
+#   windows-tests read-only Windows job because this app and its test suite use Win32 APIs.
 #   automerge  holds the write token; checks nothing out and runs no third-party code.
 #              (Keep this job id: Jarvis's GitHub upkeep ignores a failing "automerge"
 #              check, which is expected on PRs that edit workflow files.)
@@ -110,29 +110,29 @@ jobs:
             exit 1
           fi
           echo "No new known vulnerabilities ($(wc -l < "$RUNNER_TEMP/osv-old.txt") already on the base branch)."
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.decide.outputs.merge == 'true' && hashFiles('package.json') != ''
-        with: { node-version: 22 }
+  windows-tests:
+    needs: test
+    if: needs.test.outputs.merge == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.decide.outputs.merge == 'true' && hashFiles('tests/*.py') != ''
-        with: { python-version: "3.12" }
-      - name: Run the repo's tests (if it has any)
-        if: steps.decide.outputs.merge == 'true'
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements.txt }
+      - name: Install the app dependencies and test runner
         shell: bash
         run: |
-          set -e
-          if [ -f package.json ] && node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
-            npm ci && npm test
-          fi
-          if [ -d tests ] && ls tests/*.py >/dev/null 2>&1; then
-            if [ -f pyproject.toml ]; then pip install -q -e ".[test]" 2>/dev/null || pip install -q -e .; fi
-            for r in requirements*.txt; do [ -f "$r" ] && pip install -q -r "$r"; done
-            pip install -q pytest pytest-asyncio
-            pytest -q
-          fi
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio
+      - name: Run the Windows app test suite
+        run: python -m pytest tests -q
 
   automerge:
-    needs: test
+    needs: [test, windows-tests]
     if: needs.test.outputs.merge == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
