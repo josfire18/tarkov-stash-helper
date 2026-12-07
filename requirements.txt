@@ -16,17 +16,21 @@ brotli==1.2.1
     # via unitypy
 certifi==2026.10.23
     # via requests
+cffi==2.1.1 ; sys_platform == 'win32'
+    # via clr-loader
 charset-normalizer==3.5.2
     # via requests
 click==8.5.1
     # via flask
+clr-loader==0.3.1 ; sys_platform == 'win32'
+    # via pythonnet
 comtypes==1.5.0
     # via dxcam
 dxcam==0.3.0
     # via -r requirements.in
 etcpak==0.9.15
     # via unitypy
-evdev==2.0.0
+evdev==2.0.0 ; 'linux' in sys_platform
     # via pynput
 flask==3.1.3
     # via -r requirements.in
@@ -57,7 +61,9 @@ numpy==2.5.5
 opencv-python==5.1.0.95
     # via -r requirements.in
 packaging==26.3
-    # via pytesseract
+    # via
+    #   pytesseract
+    #   qtpy
 pillow==13.0.0
     # via
     #   -r requirements.in
@@ -66,20 +72,62 @@ pillow==13.0.0
     #   unitypy
 proxy-tools==0.1.0
     # via pywebview
+pycparser==3.12 ; implementation_name != 'PyPy' and sys_platform == 'win32'
+    # via cffi
 pyfmodex==0.7.2
     # via fmod-toolkit
 pynput==1.8.2
     # via -r requirements.in
+pyobjc-core==13.0 ; sys_platform == 'darwin'
+    # via
+    #   pyobjc-framework-applicationservices
+    #   pyobjc-framework-cocoa
+    #   pyobjc-framework-coretext
+    #   pyobjc-framework-quartz
+    #   pyobjc-framework-security
+    #   pyobjc-framework-uniformtypeidentifiers
+    #   pyobjc-framework-webkit
+    #   pywebview
+pyobjc-framework-applicationservices==13.0 ; sys_platform == 'darwin'
+    # via pynput
+pyobjc-framework-cocoa==13.0 ; sys_platform == 'darwin'
+    # via
+    #   pyobjc-framework-applicationservices
+    #   pyobjc-framework-coretext
+    #   pyobjc-framework-quartz
+    #   pyobjc-framework-security
+    #   pyobjc-framework-uniformtypeidentifiers
+    #   pyobjc-framework-webkit
+    #   pywebview
+pyobjc-framework-coretext==13.0 ; sys_platform == 'darwin'
+    # via pyobjc-framework-applicationservices
+pyobjc-framework-quartz==13.0 ; sys_platform == 'darwin'
+    # via
+    #   pynput
+    #   pyobjc-framework-applicationservices
+    #   pyobjc-framework-coretext
+    #   pystray
+    #   pywebview
+pyobjc-framework-security==13.0 ; sys_platform == 'darwin'
+    # via pywebview
+pyobjc-framework-uniformtypeidentifiers==13.0 ; sys_platform == 'darwin'
+    # via pywebview
+pyobjc-framework-webkit==13.0 ; sys_platform == 'darwin'
+    # via pywebview
 pystray==0.19.5
     # via -r requirements.in
 pytesseract==0.3.13
     # via -r requirements.in
-python-xlib==0.33
+python-xlib==0.33 ; 'linux' in sys_platform or sys_platform == 'linux'
     # via
     #   pynput
     #   pystray
+pythonnet==3.2.1 ; sys_platform == 'win32'
+    # via pywebview
 pywebview==6.2.1
     # via -r requirements.in
+qtpy==2.4.3 ; sys_platform == 'openbsd6'
+    # via pywebview
 rapidfuzz==3.14.6
     # via -r requirements.in
 requests==2.34.2
