@@ -67,10 +67,15 @@ def test_price_outage_falls_back_to_cache(monkeypatch, tmp_path):
     cache = tmp_path / 'prices.json'
     cache.write_text(json.dumps({'timestamp': time.time() - 10 ** 6, 'items': [{'id': 'x'}]}), encoding='utf-8')
     monkeypatch.setattr(app, 'PRICES_PATH', str(cache))
+    # Other tests share app's refresh state; clear it so this test always exercises
+    # a fresh failed refresh instead of returning an unrelated previous error.
+    state = app._rstate('prices', app.tarkovdata.DEFAULT_SOURCE)
+    monkeypatch.setitem(state, 'attempt', 0)
+    monkeypatch.setitem(state, 'error', None)
 
-    def down():
+    def down(source=None):
         raise app.PriceFetchError('tarkov.dev HTTP 422: GraphQL server unavailable')
-    monkeypatch.setattr(app, 'fetch_prices', down)
+    monkeypatch.setattr(app, 'refresh_prices', down)
     out = app.get_prices()
     assert out['items'] == [{'id': 'x'}] and 'unavailable' in out['stale_error']
 
