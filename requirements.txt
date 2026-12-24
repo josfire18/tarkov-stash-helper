@@ -58,7 +58,7 @@ numpy==2.5.5
     #   -r requirements.in
     #   dxcam
     #   opencv-python
-opencv-python==5.1.0.95
+opencv-python==5.0.0.93
     # via -r requirements.in
 packaging==26.3
     # via
@@ -128,7 +128,7 @@ pywebview==6.2.1
     # via -r requirements.in
 qtpy==2.4.3 ; sys_platform == 'openbsd6'
     # via pywebview
-rapidfuzz==3.14.6
+rapidfuzz==3.14.7
     # via -r requirements.in
 requests==2.34.2
     # via -r requirements.in
