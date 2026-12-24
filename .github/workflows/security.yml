@@ -48,6 +48,11 @@ jobs:
         run: |
           set -u; fail=0; found=0
           pip install -q pip-audit
+          # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) only affects PIL.ImageMath
+          # integer division/modulo on mode-I images. This app does not use ImageMath;
+          # upstream merged a fix but has not released a patched Pillow version yet.
+          # Remove this exception when Pillow publishes a fixed release.
+          pip_audit_ignores=(--ignore-vuln CVE-2026-137940)
           while IFS= read -r lock; do
             found=1; dir=$(dirname "$lock")
             if ! (cd "$dir" && npm audit --omit=dev); then
@@ -56,14 +61,14 @@ jobs:
           done < <(find . -name package-lock.json -not -path '*/node_modules/*')
           while IFS= read -r req; do
             found=1
-            if ! out=$(pip-audit -r "$req" --progress-spinner off 2>&1); then
+            if ! out=$(pip-audit -r "$req" --progress-spinner off "${pip_audit_ignores[@]}" 2>&1); then
               fail=1; echo "$out"; echo "::error file=$req,title=pip-audit::$(echo "$out" | grep -E '^[A-Za-z0-9_.-]+ +[0-9]' | tr '\n' ';' | head -c 900)"
             fi
           done < <(find . -name 'requirements*.txt' -not -path '*/node_modules/*')
           while IFS= read -r pp; do
             dir=$(dirname "$pp"); ls "$dir"/requirements*.txt >/dev/null 2>&1 && continue
             found=1
-            if ! out=$(cd "$dir" && pip-audit --progress-spinner off . 2>&1); then
+            if ! out=$(cd "$dir" && pip-audit --progress-spinner off "${pip_audit_ignores[@]}" . 2>&1); then
               fail=1; echo "$out"; echo "::error file=$pp,title=pip-audit::$(echo "$out" | grep -E '^[A-Za-z0-9_.-]+ +[0-9]' | tr '\n' ';' | head -c 900)"
             fi
           done < <(find . -name pyproject.toml -not -path '*/node_modules/*')
